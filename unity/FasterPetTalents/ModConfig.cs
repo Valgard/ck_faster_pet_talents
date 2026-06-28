@@ -27,6 +27,12 @@ namespace FasterPetTalents
         // point appears if a future build raises the pet max level.
         public int talentCount = 9;
 
+        // XP gain multiplier applied to pet damage XP. 1.0 = vanilla (boost
+        // off). Float so fractional rates (e.g. 2.5) work; a per-grant minimum
+        // of 1 XP is preserved. PetXpBoostPatch reads this. The talent budget
+        // (PointsAtLevel) is independent and unaffected.
+        public float xpMultiplier = 3f;
+
         private static readonly ModConfig _instance = new ModConfig();
         public static ModConfig Instance => _instance;
 

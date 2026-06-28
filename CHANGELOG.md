@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0]
+
+- Added an XP-gain multiplier (default 3×) applied to pet damage XP, so pets
+  reach higher levels — and unlock their talents — faster. Set `xpMultiplier`
+  in ModConfig to 1.0 to disable. The talent budget is unchanged and the pet
+  max level is still respected.
+
 ## [0.9.0]
 
 Initial release.
