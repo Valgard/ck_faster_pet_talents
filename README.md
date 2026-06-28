@@ -7,8 +7,13 @@ level-10 cap, enough for 5 of its 9 talents. This mod grants **one point per
 level from level 2** (`clamp(level - 1, 0, 9)`): the same start as vanilla,
 accelerating to exactly 9 points at level 10 so every talent can be unlocked.
 
-Pet levelling, level-up feedback, and pet combat damage are untouched — only
-the talent-point budget changes.
+It also multiplies pet XP gain (from dealt damage) by a configurable factor
+(default **3×**), so a pet reaches its level cap — and fills its talent tree —
+faster. Pet combat damage and the level-up feedback are untouched; only the
+buffered XP is scaled. There is no runtime config file (the sandbox blocks
+file I/O) — edit `xpMultiplier` (and `talentCount`) in
+`unity/FasterPetTalents/ModConfig.cs` and rebuild; `xpMultiplier = 1.0`
+disables the boost.
 
 This is the pet-side companion to the **Faster Talents** mod (which does the
 same for the player's skill talents).

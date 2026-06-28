@@ -10,8 +10,11 @@ every one of a pet's talents.
   first level as vanilla), reaching 9 points at the level-10 cap — enough to
   unlock all 9 pet talents (vanilla gives 5).
 
-- Nothing else touched: pet levelling, the level-up effects, and pet combat
-  damage are exactly as in vanilla — only the talent-point budget grows.
+- Faster levelling: pet XP gain (from dealt damage) is multiplied (default 3×),
+  so a pet reaches its cap — and fills its tree — sooner.
+
+- Pet combat damage and the level-up effects are exactly as in vanilla — the
+  boost scales the buffered XP, not the damage itself.
 
 - Retroactive: equip a pet you already have and it immediately has the points
   it would have earned at the new rate.
