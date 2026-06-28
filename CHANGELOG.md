@@ -1,6 +1,9 @@
 # Changelog
 
-## [0.10.0]
+## [1.0.0]
+
+First stable release — pets fill their whole talent tree by max level and
+reach that cap faster.
 
 - Added an XP-gain multiplier (default 3×) applied to pet damage XP, so pets
   reach higher levels — and unlock their talents — faster. Set `xpMultiplier`
