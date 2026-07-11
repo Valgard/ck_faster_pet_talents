@@ -1,11 +1,14 @@
+using ModSettingsMenu.Settings;
+
 namespace FasterPetTalents
 {
     /// <summary>
-    /// Mod configuration. Values are hardcoded constants: Pugstorm's
-    /// RoslynCSharp sandbox blocks System.IO, so a runtime config.json
-    /// cannot be read. The singleton shape (ModConfig.Instance.field) is
-    /// kept so a future config loader could drop in without touching the
-    /// patch class.
+    /// Mod configuration adapter. `enabled` and `xpMultiplier` are now live in-game settings,
+    /// read from Mod Settings Menu `SettingHandle`s (bound once in FasterPetTalentsMod.Init via
+    /// Bind); `talentCount` stays hardcoded (it mirrors the game's fixed PetTalentBuffer capacity,
+    /// not a player choice). The singleton shape (ModConfig.Instance.member) lets this config
+    /// source drop in without touching the patch classes — they still read ModConfig.Instance.enabled
+    /// / .xpMultiplier unchanged (field -> property is source-compatible).
     ///
     /// Pet talents differ from player talents: a pet has 9 talents (each
     /// costing exactly one point), and vanilla grants floor(level / 2)
@@ -15,23 +18,35 @@ namespace FasterPetTalents
     /// as vanilla), reaching exactly 9 at level 10 so the whole tree can be
     /// filled. The clamp at talentCount is redundant at the current
     /// maxLevel of 10 but guards against a future game build raising it.
-    /// Set enabled = false for a clean revert to vanilla behavior.
+    /// Set enabled = false (the menu Toggle) for a clean revert to vanilla behavior.
     /// </summary>
     internal sealed class ModConfig
     {
-        // Master switch. When false, all patches fall through to vanilla.
-        public bool enabled = true;
+        // Live handles set once by FasterPetTalentsMod.Init via Bind(); null only in the brief pre-Bind
+        // window at mod load -> the hardcoded defaults below apply. Defensive: patches fire during
+        // gameplay, strictly after Bind, and the framework is a hard dependency (never absent).
+        private SettingHandle<bool> _enabledHandle;
+        private SettingHandle<int> _xpHandle;
+
+        public void Bind(SettingHandle<bool> enabled, SettingHandle<int> xp)
+        {
+            _enabledHandle = enabled;
+            _xpHandle = xp;
+        }
+
+        // Master switch (default true). When false, all patches fall through to vanilla.
+        public bool enabled => _enabledHandle != null ? _enabledHandle.Value : true;
 
         // The pet talent count — the game's hardcoded PetTalentBuffer
         // capacity. Used as the upper clamp so no un-spendable "phantom"
         // point appears if a future build raises the pet max level.
         public int talentCount = 9;
 
-        // XP gain multiplier applied to pet damage XP. 1.0 = vanilla (boost
-        // off). Float so fractional rates (e.g. 2.5) work; a per-grant minimum
-        // of 1 XP is preserved. PetXpBoostPatch reads this. The talent budget
-        // (PointsAtLevel) is independent and unaffected.
-        public float xpMultiplier = 3f;
+        // XP gain multiplier applied to pet damage XP. 1 = vanilla (boost off — a per-grant minimum
+        // of 1 XP is preserved). Backed by the Choice setting [1,2,3,5,10,20,50]; PetXpBoostPatch reads
+        // it each OnUpdate so menu changes apply live. Default 3. The talent budget (PointsAtLevel) is
+        // independent and unaffected.
+        public float xpMultiplier => _xpHandle != null ? _xpHandle.Value : 3f;
 
         private static readonly ModConfig _instance = new ModConfig();
         public static ModConfig Instance => _instance;

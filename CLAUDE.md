@@ -55,8 +55,22 @@ not by talent-point grants, so the talent-formula change leaves it correct.
 
 ## Config
 
-`ModConfig` (hardcoded constants — RoslynCSharp sandbox blocks `System.IO`):
-`enabled` (master switch → vanilla fall-through), `talentCount = 9` (the
-upper clamp / forward-protection if a future build raises pet max level), and
-`xpMultiplier = 3f` (the pet-XP multiplier read by `PetXpBoostPatch`; `1.0` =
-off, independent of the talent budget).
+`enabled` and `xpMultiplier` are **live in-game settings** driven by the Mod
+Settings Menu framework: `Init` registers a Toggle (`enabled`, default on) and a
+Choice (`xpMultiplier` in {1,2,3,5,10,20,50}, default 3 — the pet-XP multiplier
+read by `PetXpBoostPatch`; `1` = off, independent of the talent budget), then
+binds their `SettingHandle`s in `ModConfig` (`ModConfig.Bind`) so the getters
+return the live values — a field-to-property change, so the patch classes are
+unchanged. `talentCount = 9` stays hardcoded (it mirrors the game's fixed
+PetTalentBuffer capacity / forward-protection if a future build raises pet max
+level, not a player choice). The framework persists the two live values (via
+CoreLib) to `mods/FasterPetTalents/config.cfg`; the mod's own code still touches
+no `System.IO` (the RoslynCSharp sandbox blocks it). The setting label/hint/
+option strings live in `localization/localization.yaml` (EN/DE), generated into
+native TextDataBlock assets under `unity/FasterPetTalents/Localization/Generated/`
+at build (driven by `LOC_YAML`/`LOC_OUT` in `.envrc`).
+
+**Hard dependency on Mod Settings Menu (+ CoreLib):** both are declared in the
+runtime `FasterPetTalents.asmdef` `references` *and* in the ModBuilderSettings
+`.asset` `dependencies:` list (each `required: 1`), so the loader refuses to load
+the mod without them.

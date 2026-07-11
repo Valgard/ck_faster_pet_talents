@@ -45,4 +45,5 @@ docs/sprite-candidates/
 
 # LocalizationGenerator output (regenerated each build from localization/localization.yaml)
 unity/FasterPetTalents/Localization/Generated/
+unity/FasterPetTalents/Localization/Generated.meta
 .worktrees/
