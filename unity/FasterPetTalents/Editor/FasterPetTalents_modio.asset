@@ -15,4 +15,5 @@ MonoBehaviour:
   modId: 6140996
   modSettings: {fileID: 11400000, guid: 505a2cff9aee454aae4aca1aada119c7, type: 2}
   logo: {fileID: 0}
-  summary: 
+  summary: "Pets fill their whole talent tree by max level \u2014 one talent point
+    per pet level from level 2 (vanilla: one per two levels)."

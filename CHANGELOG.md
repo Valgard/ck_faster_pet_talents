@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0]
+
+- **In-game settings** under Options -> Mod Settings (via the Mod Settings Menu
+  framework): switch the whole mod on/off and pick the pet-XP multiplier
+  (off, 2x, 3x, 5x, 10x, 20x, 50x) live.
+- Now requires the **Mod Settings Menu** mod and CoreLib, which host the settings.
+
 ## [1.0.0]
 
 First stable release — pets fill their whole talent tree by max level and

@@ -13,6 +13,8 @@ every one of a pet's talents.
   unlock all 9 pet talents (vanilla gives 5).
 - Faster levelling: pet XP gain (from dealt damage) is multiplied (default 3×),
   so a pet reaches its cap — and fills its tree — sooner.
+- Configurable in-game: open **Options → Mod Settings** to switch the mod on or
+  off and pick the pet-XP multiplier (off, 2×, 3×, 5×, 10×, 20×, 50×).
 - Pet combat damage and the level-up effects are exactly as in vanilla — the
   boost scales the buffered XP, not the damage itself.
 - Retroactive: equip a pet you already have and it immediately has the points
@@ -30,6 +32,8 @@ every one of a pet's talents.
 ## Requirements
 
 - Core Keeper
+- CoreLib and Mod Settings Menu — mod.io will prompt you to install both when you
+  subscribe.
 - Multiplayer: install on both the client and the server.
 
 ---
