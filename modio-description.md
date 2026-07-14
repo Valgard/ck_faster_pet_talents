@@ -19,8 +19,7 @@ every one of a pet's talents.
   boost scales the buffered XP, not the damage itself.
 - Retroactive: equip a pet you already have and it immediately has the points
   it would have earned at the new rate.
-- Pet talents only — your character's skill talents are untouched. This is the
-  pet-side companion to the Faster Talents mod.
+- Pet talents only — your character's skill talents are untouched.
 
 ## Good to know
 

@@ -10,20 +10,16 @@ accelerating to exactly 9 points at level 10 so every talent can be unlocked.
 It also multiplies pet XP gain (from dealt damage) by a configurable factor
 (default **3×**), so a pet reaches its level cap — and fills its talent tree —
 faster. Pet combat damage and the level-up feedback are untouched; only the
-buffered XP is scaled. There is no runtime config file (the sandbox blocks
-file I/O) — edit `xpMultiplier` (and `talentCount`) in
-`unity/FasterPetTalents/ModConfig.cs` and rebuild; `xpMultiplier = 1.0`
-disables the boost.
+buffered XP is scaled. Both the master switch and the pet-XP multiplier are
+live in-game settings: open **Options → Mod Settings** to turn the mod on or
+off and pick the multiplier (off, 2×, 3×, 5×, 10×, 20×, 50×).
 
-This is the pet-side companion to the **Faster Talents** mod (which does the
-same for the player's skill talents).
+It affects pet talents only — your character's own skill talents are untouched.
 
 ## Compatibility
 
 - Personal-use, non-commercial only (Pugstorm EULA).
-- Client-and-server mod; no dependencies.
-
-## Build & install
-
-See the shared build/install docs in the parent `core_keeper/` project
-(`../utils/build.sh`, `../utils/upload.sh`).
+- Requires CoreLib and Mod Settings Menu — mod.io will prompt you to install
+  both when you subscribe.
+- Client-and-server mod: in multiplayer, install it on both the client and the
+  server.
