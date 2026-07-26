@@ -60,8 +60,10 @@ namespace FasterPetTalents
         public int PointsAtLevel(int level)
         {
             int points = level - 1;
-            if (points < 0) points = 0;
-            if (points > talentCount) points = talentCount;
+            if (points < 0)
+                points = 0;
+            if (points > talentCount)
+                points = talentCount;
             return points;
         }
     }

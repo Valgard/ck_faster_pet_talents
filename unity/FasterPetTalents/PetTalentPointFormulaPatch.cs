@@ -25,11 +25,12 @@ namespace FasterPetTalents
         [HarmonyPrefix]
         private static bool Prefix(int currentXp, ref int __result)
         {
-            if (!ModConfig.Instance.enabled) return true;   // run original
+            if (!ModConfig.Instance.enabled)
+                return true; // run original
 
             int level = PetExtensions.GetLevelFromXP(currentXp);
             __result = ModConfig.Instance.PointsAtLevel(level);
-            return false;   // skip original
+            return false; // skip original
         }
     }
 
@@ -48,12 +49,13 @@ namespace FasterPetTalents
         [HarmonyPrefix]
         private static bool Prefix(int currentXp, ContainedObjectsBuffer containedPetObject, ref int __result)
         {
-            if (!ModConfig.Instance.enabled) return true;   // run original
+            if (!ModConfig.Instance.enabled)
+                return true; // run original
 
             int level = PetExtensions.GetLevelFromXP(currentXp);
             int total = ModConfig.Instance.PointsAtLevel(level);
             __result = total - PetExtensions.GetSpentTalentPoints(containedPetObject);
-            return false;   // skip original
+            return false; // skip original
         }
     }
 }
