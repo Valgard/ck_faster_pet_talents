@@ -1,5 +1,6 @@
 using ModSettingsMenu.Settings;
 using PugMod;
+using Unity.Entities;
 using UnityEngine;
 
 namespace FasterPetTalents
@@ -20,6 +21,18 @@ namespace FasterPetTalents
         public void Init()
         {
             BurstDisabler.DisableBurstForSystem<PetHandlerSystem>();
+
+            // Registering the system is only half of it: the Burst bypass is
+            // armed per world by BurstDisabler.AddWorld, whose sole caller is
+            // ECSManager.StartEcs, and which snapshots whatever is registered by
+            // then. A dedicated server runs IMod.Init() *after* StartEcs, so
+            // without this pass OnUpdate keeps going through the Burst path and
+            // the prefix is never reached. PetHandlerSystem is
+            // ServerSimulation-only, so on a dedicated server that left the XP
+            // boost completely dead — there is not even a client-side copy of
+            // the system. A no-op on the client; the registry is a set.
+            foreach (var world in World.All)
+                BurstDisabler.AddWorld(world);
 
             // Register faster-pet-talents' settings; ModConfig reads these live handles (patches unchanged).
             // Section uses the default AsDeclared sort, so builder-call order IS render order: the

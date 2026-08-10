@@ -40,6 +40,18 @@ the combat damage. This is the one patch that needs `BurstDisabler`:
 `BurstDisabler.DisableBurstForSystem<PetHandlerSystem>()` so the prefix can
 bind.
 
+That call alone is **not enough on a dedicated server**, which is why `Init()`
+follows it with a manual `BurstDisabler.AddWorld` pass over `World.All`.
+Registering the system only arms the bypass for worlds `AddWorld` has already
+seen, and its sole caller `ECSManager.StartEcs` snapshots what is registered at
+that moment — a dedicated server runs `IMod.Init()` *after* `StartEcs`. Without
+the pass `OnUpdate` stays on the Burst path and the prefix never fires; since
+`PetHandlerSystem` is `WorldSystemFilterFlags.ServerSimulation`-only, that left
+the XP boost completely dead there, with no client-side copy to fall back on.
+The pass is a no-op in the client ordering (the registry is a set), and
+`EarlyInit()` is not an alternative — `TypeManager` is not initialised that
+early. Full mechanism in the parent `../CLAUDE.md`.
+
 ## Why no server-side patch
 
 The authoritative ECS write `InventoryUtility.SetPetTalentPoints` performs **no
