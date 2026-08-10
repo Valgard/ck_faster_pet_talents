@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.1]
+
+### Fixed
+
+- **The pet-XP boost did nothing on a dedicated server.** The talent budget
+  still worked, but pets levelled at the normal rate: the boost never became
+  active on the server side, and pet XP is handled there exclusively.
+  Single-player and hosting were unaffected. Update the mod on the server as
+  well — the fix has to run there.
+
 ## [1.1.0]
 
 - **In-game settings** under Options -> Mod Settings (via the Mod Settings Menu
