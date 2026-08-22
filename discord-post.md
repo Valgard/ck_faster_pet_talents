@@ -19,7 +19,7 @@ Pet talents only; your own skill talents are untouched. Faster Talents does thos
 
 ## Settings
 
-**Options → Mod Settings** — on/off, plus the pet-XP multiplier (off, 2×, 3×,
+**Options → Mod settings** — on/off, plus the pet-XP multiplier (off, 2×, 3×,
 5×, 10×, 20×, 50×).
 
 ## Requirements
