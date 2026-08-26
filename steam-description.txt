@@ -1,0 +1,30 @@
+[h1]Faster Pet Talents[/h1]
+
+Vanilla awards a pet one talent point every two levels — only 5 points by the level-10 cap, enough to fill 5 of its 9 talents. This mod raises that to one point per level starting at level 2, reaching all 9 points by level 10 — enough to unlock a pet's entire talent tree.
+
+It also multiplies the XP a pet gains from dealing damage (3× by default), so a pet reaches its level cap — and its full talent tree — sooner.
+
+[b]Only pet talents change.[/b] Your own character's skill talents, pet combat damage, and the level-up effects are all untouched — this only scales the XP a pet earns and how many points it's allowed to spend.
+
+It's retroactive: equip a pet you already own, and it immediately carries the talent points it would have earned under the new rate.
+
+[b]Thinking about removing the mod later?[/b] If you've spent more points than vanilla's formula would have granted, the game simply stops you from spending further points — any talents you already placed stay active.
+
+[h2]Settings[/h2]
+
+Open Options → Mod settings to switch the mod on or off, and to pick the pet-XP multiplier (off, 2×, 3×, 5×, 10×, 20×, 50×).
+
+[b]Multiplayer:[/b] install this mod on both the client and the server.
+
+[h2]Requirements[/h2]
+
+[list]
+[*] CoreLib (required)
+[*] Mod Settings Menu (required) — hosts the in-game settings screen
+[/list]
+
+These are listed as required items on this Workshop page — Steam will offer to install them alongside the mod.
+
+[hr][/hr]
+
+Built with the official Pugstorm Core Keeper Mod SDK. Personal-use, non-commercial (Core Keeper EULA). Not affiliated with or endorsed by Pugstorm.
