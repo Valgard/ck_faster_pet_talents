@@ -1,7 +1,7 @@
 # Faster Pet Talents — Design
 
-**Date:** 2026-06-15
-**Status:** Approved (brainstorm complete; ready for implementation plan)
+**Date:** 2026-06-15 **Status:** Approved (brainstorm complete; ready for
+implementation plan)
 
 ## Summary
 
@@ -93,10 +93,12 @@ A single Harmony patch class with two prefixes, both gated on `ModConfig.enabled
    returns `false`. This is the single source of truth: it feeds both the click
    gate (`CanPlacePoints`) and — transitively — the available-count display.
 
-2. **Defensive — `PetExtensions.GetAvailableTalentPoints(int currentXp, ContainedObjectsBuffer)`**
-   Prefix sets `__result = pointsAtLevel(GetLevelFromXP(currentXp)) - PetExtensions.GetSpentTalentPoints(containedPetObject)`,
-   returns `false`. This guards the display path against the JIT inlining the
-   tiny `GetTotalTalentPoints` into `GetAvailableTalentPoints` (a known Harmony
+2. **Defensive — `PetExtensions.GetAvailableTalentPoints(int currentXp,
+   ContainedObjectsBuffer)`** Prefix sets `__result =
+   pointsAtLevel(GetLevelFromXP(currentXp)) -
+   PetExtensions.GetSpentTalentPoints(containedPetObject)`, returns `false`.
+   This guards the display path against the JIT inlining the tiny
+   `GetTotalTalentPoints` into `GetAvailableTalentPoints` (a known Harmony
    pitfall). `GetLevelFromXP` and `GetSpentTalentPoints` are not patched and are
    called as-is.
 

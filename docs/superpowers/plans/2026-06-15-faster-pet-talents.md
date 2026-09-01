@@ -2,11 +2,22 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** A Core Keeper mod that lets a pet fill its entire 9-talent tree by max level — granting one talent point per pet level from level 2 (`clamp(level-1, 0, 9)`), versus vanilla's 1-per-2-levels (max 5).
+**Goal:** A Core Keeper mod that lets a pet fill its entire 9-talent tree by max
+level — granting one talent point per pet level from level 2 (`clamp(level-1, 0,
+9)`), versus vanilla's 1-per-2-levels (max 5).
 
-**Architecture:** Two Harmony prefixes on the managed static helper `PetExtensions` replace the talent-point *budget* the pet talent UI sees. The authoritative ECS write (`InventoryUtility.SetPetTalentPoints`) does no budget validation and trusts the client, so raising the UI-visible budget is sufficient. No Burst handling and no popup/SFX re-timing are needed (pet level-up feedback is level-driven, independent of the talent formula).
+**Architecture:** Two Harmony prefixes on the managed static helper
+`PetExtensions` replace the talent-point *budget* the pet talent UI sees. The
+authoritative ECS write (`InventoryUtility.SetPetTalentPoints`) does no budget
+validation and trusts the client, so raising the UI-visible budget is
+sufficient. No Burst handling and no popup/SFX re-timing are needed (pet
+level-up feedback is level-driven, independent of the talent formula).
 
-**Tech Stack:** C# against the Core Keeper game DLLs (`Pug.Other.dll` etc.), HarmonyLib (auto-discovered by the PugMod loader), Unity 6000.0.59f2 ModBuilder batchmode build, shared `core_keeper/utils/` build/install scripts. Reference sibling: `simple-crafting-pool-extender` (cleanest minimal template) and `faster-talents` (the player-side analogue).
+**Tech Stack:** C# against the Core Keeper game DLLs (`Pug.Other.dll` etc.),
+HarmonyLib (auto-discovered by the PugMod loader), Unity 6000.0.59f2 ModBuilder
+batchmode build, shared `core_keeper/utils/` build/install scripts. Reference
+sibling: `simple-crafting-pool-extender` (cleanest minimal template) and
+`faster-talents` (the player-side analogue).
 
 **Spec:** `docs/superpowers/specs/2026-06-15-pet-talent-formula-design.md`
 
@@ -14,23 +25,35 @@
 
 ## File Structure
 
-All paths are relative to the new mod repo root `faster-pet-talents/` (already `git init`-ed on branch `main`, with the spec committed).
+All paths are relative to the new mod repo root `faster-pet-talents/` (already
+`git init`-ed on branch `main`, with the spec committed).
 
 **Tracked source/identity files (created in this plan):**
-- `unity/FasterPetTalents.asset` (+ `.asset.meta`, `.meta`) — ModBuilderSettings (mod metadata: name, displayName, requiredOn).
-- `unity/FasterPetTalents/FasterPetTalents.asmdef` (+ `.meta`) — runtime assembly, references the game DLLs incl. `Pug.Other.dll` + `0Harmony.dll`.
-- `unity/FasterPetTalents/FasterPetTalentsMod.cs` (+ `.meta`) — `IMod` bootstrap (lifecycle no-ops + one Init log line).
-- `unity/FasterPetTalents/ModConfig.cs` (+ `.meta`) — hardcoded-constant singleton + the `PointsAtLevel(level)` formula.
-- `unity/FasterPetTalents/PetTalentPointFormulaPatch.cs` (+ `.meta`) — the two Harmony prefixes.
+- `unity/FasterPetTalents.asset` (+ `.asset.meta`, `.meta`) — ModBuilderSettings
+  (mod metadata: name, displayName, requiredOn).
+- `unity/FasterPetTalents/FasterPetTalents.asmdef` (+ `.meta`) — runtime
+  assembly, references the game DLLs incl. `Pug.Other.dll` + `0Harmony.dll`.
+- `unity/FasterPetTalents/FasterPetTalentsMod.cs` (+ `.meta`) — `IMod` bootstrap
+  (lifecycle no-ops + one Init log line).
+- `unity/FasterPetTalents/ModConfig.cs` (+ `.meta`) — hardcoded-constant
+  singleton + the `PointsAtLevel(level)` formula.
+- `unity/FasterPetTalents/PetTalentPointFormulaPatch.cs` (+ `.meta`) — the two
+  Harmony prefixes.
 - `unity/FasterPetTalents/Editor.meta` — Editor folder marker.
-- `unity/FasterPetTalents/Editor/FasterPetTalents.Editor.asmdef` (+ `.meta`) — editor assembly for the CLI build/publish helpers.
-- `unity/FasterPetTalents/Editor/logo.png` (+ `.meta`) — placeholder mod logo (real logo is an optional later polish).
+- `unity/FasterPetTalents/Editor/FasterPetTalents.Editor.asmdef` (+ `.meta`) —
+  editor assembly for the CLI build/publish helpers.
+- `unity/FasterPetTalents/Editor/logo.png` (+ `.meta`) — placeholder mod logo
+  (real logo is an optional later polish).
 - `.gitignore`, `.envrc.example`, `CHANGELOG.md`, `README.md`, `CLAUDE.md`.
 
 **NOT created / deliberately absent:**
-- No `Data/` ScriptableData asset — that is wizard cruft the three newer mods dropped; this mod doesn't overload game data.
-- No `Editor/CLI*Helper.cs` / `LocalizationGenerator.cs` (+ their `.meta`) — these are symlinked in by `link.sh` at build time and are gitignored.
-- No `<Mod>_modio.asset` yet — the first `upload.sh` publish creates a fresh hidden profile and writes the real mod ID. Copying the template's would inherit a wrong mod ID.
+- No `Data/` ScriptableData asset — that is wizard cruft the three newer mods
+  dropped; this mod doesn't overload game data.
+- No `Editor/CLI*Helper.cs` / `LocalizationGenerator.cs` (+ their `.meta`) —
+  these are symlinked in by `link.sh` at build time and are gitignored.
+- No `<Mod>_modio.asset` yet — the first `upload.sh` publish creates a fresh
+  hidden profile and writes the real mod ID. Copying the template's would
+  inherit a wrong mod ID.
 - No localization, no `BurstDisabler`, no popup/SFX patch (see spec § Out of scope).
 
 **Local-only (gitignored):** `.envrc` (machine paths + identity exports).
@@ -42,7 +65,8 @@ All paths are relative to the new mod repo root `faster-pet-talents/` (already `
 **Files:**
 - Create (by copy + rename): the whole `unity/` tree + dotfiles listed above.
 
-- [ ] **Step 1: Copy the template tree, excluding the template's git repo, build cruft, and template-specific assets**
+- [ ] **Step 1: Copy the template tree, excluding the template's git repo, build
+  cruft, and template-specific assets**
 
 Run from the `core_keeper/` parent dir:
 
@@ -101,7 +125,9 @@ cd ../..
 
 - [ ] **Step 4: Replace the template identity string in all text file contents**
 
-This fixes the `.asset` (`m_Name`, `metadata.name`, `modPath`), both `.asmdef`s (`name`, `rootNamespace`, references), and the `.gitignore` shared-helper-ignore paths. It does NOT touch `.cs` sources (rewritten in Task 3–5) or binary files.
+This fixes the `.asset` (`m_Name`, `metadata.name`, `modPath`), both `.asmdef`s
+(`name`, `rootNamespace`, references), and the `.gitignore` shared-helper-ignore
+paths. It does NOT touch `.cs` sources (rewritten in Task 3–5) or binary files.
 
 ```bash
 cd faster-pet-talents
@@ -117,7 +143,9 @@ perl -pi -e 's/displayName: Simple Crafting Pool Extender/displayName: Faster Pe
 
 - [ ] **Step 5: Remove the CoreLib dependency from the runtime asmdef**
 
-This mod has no CoreLib dependency (spec: `dependencies: []`). Delete the `"CoreLib"` line from the `references` array in `unity/FasterPetTalents/FasterPetTalents.asmdef`:
+This mod has no CoreLib dependency (spec: `dependencies: []`). Delete the
+`"CoreLib"` line from the `references` array in
+`unity/FasterPetTalents/FasterPetTalents.asmdef`:
 
 ```bash
 perl -0pi -e 's/,\s*\n\s*"CoreLib"//' unity/FasterPetTalents/FasterPetTalents.asmdef
@@ -132,7 +160,12 @@ Expected: `ok, refs: <n>` (no exception).
 
 - [ ] **Step 6: Regenerate every asset GUID so nothing collides with another mod**
 
-Each `.meta` carries one root `guid:`, and `FasterPetTalents.asset` carries one standalone `metadata.guid:`. Both must be globally unique (a duplicate `metadata.guid` triggers the loader's `Data block loader already added` failure). The inline `m_Script: {... guid: ...}` references point at game/SDK DLL classes (`ModBuilderSettings`) and MUST be preserved — the regex below only matches *standalone* `guid:` lines, never the inline brace form.
+Each `.meta` carries one root `guid:`, and `FasterPetTalents.asset` carries one
+standalone `metadata.guid:`. Both must be globally unique (a duplicate
+`metadata.guid` triggers the loader's `Data block loader already added`
+failure). The inline `m_Script: {... guid: ...}` references point at game/SDK
+DLL classes (`ModBuilderSettings`) and MUST be preserved — the regex below only
+matches *standalone* `guid:` lines, never the inline brace form.
 
 ```bash
 cd faster-pet-talents
@@ -146,7 +179,8 @@ find unity -name '*.meta' -o -name '*.asset' | while read -r f; do
 done
 ```
 
-- [ ] **Step 7: Verify the scaffold — no leftover template names, no GUID collisions with sibling mods**
+- [ ] **Step 7: Verify the scaffold — no leftover template names, no GUID
+  collisions with sibling mods**
 
 ```bash
 cd faster-pet-talents
@@ -175,7 +209,9 @@ git commit -m "feat(scaffold): faster-pet-talents skeleton from scpe template, f
 ## Task 2: Write the local `.envrc` (mod identity)
 
 **Files:**
-- Create: `.envrc` (gitignored — local only). The committed `.envrc.example` was copied in Task 1 and still shows the template's values; update it too so it documents this mod.
+- Create: `.envrc` (gitignored — local only). The committed `.envrc.example` was
+  copied in Task 1 and still shows the template's values; update it too so it
+  documents this mod.
 
 - [ ] **Step 1: Write `.envrc`**
 
@@ -213,7 +249,10 @@ EOF
 
 - [ ] **Step 2: Mirror identity into the committed `.envrc.example`**
 
-`.envrc.example` was copied from the template in Task 1 but still carries SCPE's `MOD_SUMMARY`/`FAKE_MOD_ID`. The Task 1 Step 4 identity replace already fixed `MOD_NAME`/`MOD_NAME_ID`/`MOD_INSTALL_PATH` references containing the PascalCase/kebab name, but the prose summary and fake ID need manual fixing:
+`.envrc.example` was copied from the template in Task 1 but still carries SCPE's
+`MOD_SUMMARY`/`FAKE_MOD_ID`. The Task 1 Step 4 identity replace already fixed
+`MOD_NAME`/`MOD_NAME_ID`/`MOD_INSTALL_PATH` references containing the
+PascalCase/kebab name, but the prose summary and fake ID need manual fixing:
 
 ```bash
 perl -pi -e 's{^export MOD_SUMMARY=.*$}{export MOD_SUMMARY="Pets fill their whole talent tree by max level — one talent point per pet level from level 2 (vanilla: one per two levels)."}' .envrc.example
@@ -233,7 +272,10 @@ Expected: `FasterPetTalents`, `faster-pet-talents`, `9999994` in both.
 direnv allow
 direnv exec . bash -c 'echo "MOD_NAME=$MOD_NAME SDK_PATH=$SDK_PATH UNITY_BIN=$UNITY_BIN"'
 ```
-Expected: `MOD_NAME=FasterPetTalents` and non-empty `SDK_PATH`/`UNITY_BIN` (proves the parent `.envrc` inheritance works). If `SDK_PATH`/`UNITY_BIN` are empty, the parent `core_keeper/.envrc` was not inherited — fix the inherit block before continuing.
+Expected: `MOD_NAME=FasterPetTalents` and non-empty `SDK_PATH`/`UNITY_BIN`
+(proves the parent `.envrc` inheritance works). If `SDK_PATH`/`UNITY_BIN` are
+empty, the parent `core_keeper/.envrc` was not inherited — fix the inherit block
+before continuing.
 
 - [ ] **Step 4: Commit the example update** (`.envrc` itself is gitignored)
 
@@ -251,7 +293,11 @@ git commit -m "chore(envrc): faster-pet-talents identity in .envrc.example"
 
 - [ ] **Step 1: Write the config singleton + formula**
 
-The formula `clamp(level - 1, 0, talentCount)` is the single source of truth, called by both Harmony prefixes in Task 4. Plain integer math (no `Unity.Mathematics` needed). Hardcoded constants because the RoslynCSharp sandbox blocks `System.IO` (no runtime `config.json`); the singleton shape mirrors `FasterTalents.ModConfig` so a future loader could drop in.
+The formula `clamp(level - 1, 0, talentCount)` is the single source of truth,
+called by both Harmony prefixes in Task 4. Plain integer math (no
+`Unity.Mathematics` needed). Hardcoded constants because the RoslynCSharp
+sandbox blocks `System.IO` (no runtime `config.json`); the singleton shape
+mirrors `FasterTalents.ModConfig` so a future loader could drop in.
 
 ```csharp
 namespace FasterPetTalents
@@ -305,7 +351,9 @@ namespace FasterPetTalents
 
 - [ ] **Step 2: Sanity-check the formula values against the spec table**
 
-Confirm by reading: `PointsAtLevel(1)=0`, `(2)=1`, `(3)=2`, `(10)=9`, `(11)=9` (clamped). Matches the spec's table (level 1 → 0, level 10 → 9). No build yet — the compile gate is Task 6.
+Confirm by reading: `PointsAtLevel(1)=0`, `(2)=1`, `(3)=2`, `(10)=9`, `(11)=9`
+(clamped). Matches the spec's table (level 1 → 0, level 10 → 9). No build yet —
+the compile gate is Task 6.
 
 ---
 
@@ -317,7 +365,13 @@ Confirm by reading: `PointsAtLevel(1)=0`, `(2)=1`, `(3)=2`, `(10)=9`, `(11)=9` (
 
 - [ ] **Step 1: Write the patch source**
 
-`PetExtensions`, `ContainedObjectsBuffer`, `GetLevelFromXP`, and `GetSpentTalentPoints` are all in the **global namespace** (verified in the decompile), so — exactly like `faster-talents` — no game-type `using` is needed beyond `HarmonyLib` and `UnityEngine`. Harmony matches prefix parameter names to the original method's parameters: `GetTotalTalentPoints(int currentXp)` and `GetAvailableTalentPoints(int currentXp, ContainedObjectsBuffer containedPetObject)`.
+`PetExtensions`, `ContainedObjectsBuffer`, `GetLevelFromXP`, and
+`GetSpentTalentPoints` are all in the **global namespace** (verified in the
+decompile), so — exactly like `faster-talents` — no game-type `using` is needed
+beyond `HarmonyLib` and `UnityEngine`. Harmony matches prefix parameter names to
+the original method's parameters: `GetTotalTalentPoints(int currentXp)` and
+`GetAvailableTalentPoints(int currentXp, ContainedObjectsBuffer
+containedPetObject)`.
 
 ```csharp
 using HarmonyLib;
@@ -408,7 +462,9 @@ Expected: `all unique`.
 
 - [ ] **Step 1: Write the bootstrap**
 
-The PugMod loader instantiates this and calls the `IMod` lifecycle; `[HarmonyPatch]` classes are auto-discovered (no `PatchAll()`). No `BurstDisabler` call — the patch targets are a plain managed static class.
+The PugMod loader instantiates this and calls the `IMod` lifecycle;
+`[HarmonyPatch]` classes are auto-discovered (no `PatchAll()`). No
+`BurstDisabler` call — the patch targets are a plain managed static class.
 
 ```csharp
 using PugMod;
@@ -454,12 +510,14 @@ namespace FasterPetTalents
 
 - [ ] **Step 2: Confirm the `.asset` points the loader at this class**
 
-The ModBuilder discovers the `IMod` by assembly scan, not by name in the `.asset`; no edit needed. Just confirm the metadata block is correct:
+The ModBuilder discovers the `IMod` by assembly scan, not by name in the
+`.asset`; no edit needed. Just confirm the metadata block is correct:
 
 ```bash
 sed -n '/metadata:/,/dependencies:/p' unity/FasterPetTalents.asset
 ```
-Expected: `name: FasterPetTalents`, `displayName: Faster Pet Talents`, `requiredOn: 3`, `dependencies: []`.
+Expected: `name: FasterPetTalents`, `displayName: Faster Pet Talents`,
+`requiredOn: 3`, `dependencies: []`.
 
 - [ ] **Step 3: Commit the source**
 
@@ -472,11 +530,18 @@ git commit -m "feat: pet talent-point formula patch + config + bootstrap"
 
 ## Task 6: First build — cache reset + compile gate
 
-This is the "test" for a Core Keeper mod: a clean ModBuilder batchmode build proves the patch targets resolve against the game DLLs and pass the RoslynCSharp sandbox. The first build of a newly symlinked mod needs the SDK's stale asset caches cleared, or `ModBuilder.BuildMod` emits `files: []` despite correct `.meta`s.
+This is the "test" for a Core Keeper mod: a clean ModBuilder batchmode build
+proves the patch targets resolve against the game DLLs and pass the RoslynCSharp
+sandbox. The first build of a newly symlinked mod needs the SDK's stale asset
+caches cleared, or `ModBuilder.BuildMod` emits `files: []` despite correct
+`.meta`s.
 
-**Preconditions:** The Unity Editor must be **closed** (it locks the project during batchmode). On macOS the `corekeeper-patch` must be applied to the installed game's `PugMod.Loader.dll` (re-applied after any game update).
+**Preconditions:** The Unity Editor must be **closed** (it locks the project
+during batchmode). On macOS the `corekeeper-patch` must be applied to the
+installed game's `PugMod.Loader.dll` (re-applied after any game update).
 
-- [ ] **Step 1: Clear the SDK asset caches (first-build requirement for a new symlinked mod)**
+- [ ] **Step 1: Clear the SDK asset caches (first-build requirement for a new
+  symlinked mod)**
 
 ```bash
 cd faster-pet-talents
@@ -501,7 +566,8 @@ mkdir -p "$HOME/Library/Caches/faster-pet-talents-build/"
 direnv exec . bash -c '../utils/build.sh 2>&1' \
   | tee "$HOME/Library/Caches/faster-pet-talents-build/build.log" | tail -40
 ```
-Expected: ends with the build script's success line (`✓ Build complete` or equivalent) and no `error CS####` / `CompileFailed`.
+Expected: ends with the build script's success line (`✓ Build complete` or
+equivalent) and no `error CS####` / `CompileFailed`.
 
 - [ ] **Step 3: Verify the built manifest actually contains the compiled scripts**
 
@@ -509,7 +575,9 @@ Expected: ends with the build script's success line (`✓ Build complete` or equ
 OUT="$HOME/Library/Caches/faster-pet-talents-build"
 find "$OUT" -name ModManifest.json -exec sh -c 'echo "--- {} ---"; cat "{}"' \;
 ```
-Expected: a `ModManifest.json` whose `files` array is **non-empty** and lists the mod's scripts (not `files: []`). An empty list means the cache reset in Step 1 didn't take — re-run Step 1 + Step 2 with the Editor closed.
+Expected: a `ModManifest.json` whose `files` array is **non-empty** and lists
+the mod's scripts (not `files: []`). An empty list means the cache reset in Step
+1 didn't take — re-run Step 1 + Step 2 with the Editor closed.
 
 - [ ] **Step 4: Confirm the patch classes registered (no silent compile failure)**
 
@@ -523,11 +591,15 @@ Expected: the build references `FasterPetTalents`; no `CompileFailed` / `error C
 
 ## Task 7: In-game verification (fake-ID dev install)
 
-On macOS, `build.sh` auto-runs `install-macos.sh`, placing the build into the fake-ID locations (`FAKE_MOD_ID=9999994`) so the loader picks it up next launch. Do **not** open the in-game Mods menu while the fake-ID install is active (it triggers a mod.io sync that wipes the local files).
+On macOS, `build.sh` auto-runs `install-macos.sh`, placing the build into the
+fake-ID locations (`FAKE_MOD_ID=9999994`) so the loader picks it up next launch.
+Do **not** open the in-game Mods menu while the fake-ID install is active (it
+triggers a mod.io sync that wipes the local files).
 
 - [ ] **Step 1: Launch Core Keeper and load a world with a pet**
 
-Launch the game (via CrossOver). Equip a pet (any hatched pet). If no leveled pet is available, a fresh pet starts at level 1.
+Launch the game (via CrossOver). Equip a pet (any hatched pet). If no leveled
+pet is available, a fresh pet starts at level 1.
 
 - [ ] **Step 2: Confirm the mod loaded**
 
@@ -537,36 +609,48 @@ In the game's `Player.log`, confirm the init line:
 [FasterPetTalents] Mod initialized. enabled=True, talentCount=9
 [FasterPetTalents] PetTotalTalentPointsPatch loaded.
 ```
-If these are absent, the mod did not load — check `Player.log` for `Loading mod with ID 9999994` and for `CompileFailed`.
+If these are absent, the mod did not load — check `Player.log` for `Loading mod
+with ID 9999994` and for `CompileFailed`.
 
 - [ ] **Step 3: Verify the talent budget in the pet talent UI**
 
-Open the pet talent screen. Confirm the **available talent points** shown equals `pet level − 1`:
+Open the pet talent screen. Confirm the **available talent points** shown equals
+`pet level − 1`:
 - Level 1 (fresh hatch): **0** available (same as vanilla).
 - Level 2: **1** available (same as vanilla — shared start level).
-- **Level 3: 2 available** — this is the first observable difference from vanilla (vanilla shows 1). This is the minimal smoke test for the formula.
+- **Level 3: 2 available** — this is the first observable difference from
+  vanilla (vanilla shows 1). This is the minimal smoke test for the formula.
 
-To verify the full "all 9 at max" outcome without grinding to level 10, use the in-game dev/Quantum console (if enabled) to grant pet XP, or test on an existing max-level pet: at level 10 the UI must show **9** available and allow filling **all 9** talents with **no leftover** "1 available" phantom afterward.
+To verify the full "all 9 at max" outcome without grinding to level 10, use the
+in-game dev/Quantum console (if enabled) to grant pet XP, or test on an existing
+max-level pet: at level 10 the UI must show **9** available and allow filling
+**all 9** talents with **no leftover** "1 available" phantom afterward.
 
 - [ ] **Step 4: Confirm nothing else changed**
 
-- Pet level-up feedback still fires (the "level N" chat line, the talent-gain puff, the success tone) on each level — unchanged, because it is level-driven.
+- Pet level-up feedback still fires (the "level N" chat line, the talent-gain
+  puff, the success tone) on each level — unchanged, because it is level-driven.
 - Pet damage is unchanged (we did not patch `GetLevelFromXP` / `GetDamage`).
 
 - [ ] **Step 5: Record the result**
 
-If verification passes, note it in the CHANGELOG (Task 8). If the budget is wrong or the mod didn't load, debug via `Player.log` before proceeding (use the `superpowers:systematic-debugging` skill).
+If verification passes, note it in the CHANGELOG (Task 8). If the budget is
+wrong or the mod didn't load, debug via `Player.log` before proceeding (use the
+`superpowers:systematic-debugging` skill).
 
 ---
 
 ## Task 8: Finalize docs and release notes
 
 **Files:**
-- Modify (rewrite): `CHANGELOG.md`, `README.md`, `CLAUDE.md` (copied from the template in Task 1, still SCPE-specific).
+- Modify (rewrite): `CHANGELOG.md`, `README.md`, `CLAUDE.md` (copied from the
+  template in Task 1, still SCPE-specific).
 
 - [ ] **Step 1: Write `CHANGELOG.md`**
 
-The version + body here become the published modfile version/changelog (the publish path reads the topmost `## [x.y.z]`). Start pre-1.0 like the item-checklist precedent.
+The version + body here become the published modfile version/changelog (the
+publish path reads the topmost `## [x.y.z]`). Start pre-1.0 like the
+item-checklist precedent.
 
 ```bash
 cat > CHANGELOG.md <<'EOF'
@@ -678,7 +762,9 @@ Only after in-game verification passes and the user decides to release:
 direnv exec . bash -c '../utils/upload.sh --dry-run'   # validate first
 direnv exec . bash -c '../utils/upload.sh'             # creates hidden profile + writes <Mod>_modio.asset
 ```
-A new mod.io profile is created **hidden** — review on the website and switch to visible manually. The real mod ID is written into `unity/FasterPetTalents/Editor/FasterPetTalents_modio.asset` (commit it).
+A new mod.io profile is created **hidden** — review on the website and switch to
+visible manually. The real mod ID is written into
+`unity/FasterPetTalents/Editor/FasterPetTalents_modio.asset` (commit it).
 
 ---
 
@@ -686,13 +772,24 @@ A new mod.io profile is created **hidden** — review on the website and switch 
 
 **Spec coverage:**
 - Formula `clamp(level-1,0,9)` → Task 3. ✓
-- Two prefixes (`GetTotalTalentPoints` primary + `GetAvailableTalentPoints` defensive) → Task 4. ✓
-- No Burst / no popup / no localization → Tasks 4–5 (bootstrap has no BurstDisabler; no extra patch files). ✓
+- Two prefixes (`GetTotalTalentPoints` primary + `GetAvailableTalentPoints`
+  defensive) → Task 4. ✓
+- No Burst / no popup / no localization → Tasks 4–5 (bootstrap has no
+  BurstDisabler; no extra patch files). ✓
 - Config (`enabled`, `talentCount`) → Task 3. ✓
-- Identity `faster-pet-talents`/`FasterPetTalents`/`Faster Pet Talents`, `FAKE_MOD_ID=9999994` → Tasks 1–2. ✓
-- No `Data/` asset, no modio asset until publish, gitignored shared-helper metas → Task 1 (deliberate omissions documented). ✓
+- Identity `faster-pet-talents`/`FasterPetTalents`/`Faster Pet Talents`,
+  `FAKE_MOD_ID=9999994` → Tasks 1–2. ✓
+- No `Data/` asset, no modio asset until publish, gitignored shared-helper metas
+  → Task 1 (deliberate omissions documented). ✓
 - Verification (build compile gate + in-game) → Tasks 6–7. ✓
 
-**Placeholder scan:** No TBD/TODO; all code blocks and commands are literal. The real mod logo is left as the copied placeholder `logo.png` — acceptable for a dev build and an explicit optional polish (the player mod shipped without a bespoke logo initially too).
+**Placeholder scan:** No TBD/TODO; all code blocks and commands are literal. The
+real mod logo is left as the copied placeholder `logo.png` — acceptable for a
+dev build and an explicit optional polish (the player mod shipped without a
+bespoke logo initially too).
 
-**Type/name consistency:** `ModConfig.PointsAtLevel(int)` defined in Task 3 is the only formula entry point and is called identically in both prefixes in Task 4. Class names `PetTotalTalentPointsPatch` / `PetAvailableTalentPointsPatch` are used consistently. Namespace `FasterPetTalents` throughout. Patch targets match the verified decompile signatures.
+**Type/name consistency:** `ModConfig.PointsAtLevel(int)` defined in Task 3 is
+the only formula entry point and is called identically in both prefixes in Task
+4. Class names `PetTotalTalentPointsPatch` / `PetAvailableTalentPointsPatch` are
+used consistently. Namespace `FasterPetTalents` throughout. Patch targets match
+the verified decompile signatures.
