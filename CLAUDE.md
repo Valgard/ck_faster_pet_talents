@@ -70,8 +70,10 @@ prefix, and had they, the same multiplier would have made them 2500. The session
 mixed player damage with pet candy, so those 50 cannot be attributed to one of
 the two callers; that they arrive unscaled is what the measurement settles.
 
-Whether the mod should cover those routes is an open roadmap question, not a
-defect to be quietly patched in.
+Covering those routes is a roadmap point, not a defect to be quietly patched in:
+`docs/roadmap.md` carries it, with the two callers, why patching
+`IncreasePetXp` directly is not the way in, and what still has to be decided
+before it can be built.
 
 ## Why no server-side patch
 
