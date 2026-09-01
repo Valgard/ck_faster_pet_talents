@@ -29,14 +29,14 @@ needed); no `BurstDisabler` for these:
   the one-line `GetTotalTalentPoints` into this combiner.
 
 **XP boost (`PetXpBoostPatch.cs`)** — `Prefix` on the Burst-compiled
-`PetHandlerSystem.OnUpdate`. Pets earn XP only from dealt damage:
+`PetHandlerSystem.OnUpdate`. When the **pet** lands a hit,
 `PetExtensions.GetExperienceFromDamage(dmg) = clamp(dmg/20, 1, 250)` produces an
-`AddPetExperienceBuffer` element, consumed by `PetHandlerSystem`
-(`pet.objectData.amount += amount`, guarded `!IsAtMaxLevel`). The prefix
-multiplies each buffered `amount` by `ModConfig.xpMultiplier` *before* the
-original applies it (no-op at the level-10 cap); it scales the buffered XP, not
-the combat damage. This is the one patch that needs `BurstDisabler`:
-`FasterPetTalentsMod.Init()` calls
+`AddPetExperienceBuffer` element (`AttackSystem.CheckForHit`,
+`Pug.Other:12591`), consumed by `PetHandlerSystem` (`pet.objectData.amount +=
+amount`, guarded `!IsAtMaxLevel`). The prefix multiplies each buffered `amount`
+by `ModConfig.xpMultiplier` *before* the original applies it (no-op at the
+level-10 cap); it scales the buffered XP, not the combat damage. This is the one
+patch that needs `BurstDisabler`: `FasterPetTalentsMod.Init()` calls
 `BurstDisabler.DisableBurstForSystem<PetHandlerSystem>()` so the prefix can
 bind.
 
@@ -51,6 +51,19 @@ the XP boost completely dead there, with no client-side copy to fall back on.
 The pass is a no-op in the client ordering (the registry is a set), and
 `EarlyInit()` is not an alternative — `TypeManager` is not initialised that
 early. Full mechanism in the parent `../CLAUDE.md`.
+
+**Correction (2026-09-02): that buffer is not the only route to a pet's XP, and
+this file claimed it was.** "Pets earn XP only from dealt damage" stood here and
+in the patch's own doc comment; it is wrong on both halves.
+`PlayerController.IncreasePetXp` (`Pug.Other:302241`) raises the same
+`objectData.amount` by writing an `InventoryChangeBuffer` entry directly
+(`Create.AddAmount`), never touching `AddPetExperienceBuffer` or
+`PetHandlerSystem` — so the prefix does not see it. Two callers:
+`AttemptToDealDamageToEnemy` (`:303958`), XP for damage the **player** deals,
+and `:92814`, **pet candy**, which is XP with no damage in it at all. What that
+amounts to in play is **unverified**; the code path is certain, the felt
+difference at the table is not. Whether the mod should cover those routes is an
+open roadmap question, not a defect to be quietly patched in.
 
 ## Why no server-side patch
 
