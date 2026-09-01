@@ -60,10 +60,18 @@ in the patch's own doc comment; it is wrong on both halves.
 (`Create.AddAmount`), never touching `AddPetExperienceBuffer` or
 `PetHandlerSystem` — so the prefix does not see it. Two callers:
 `AttemptToDealDamageToEnemy` (`:303958`), XP for damage the **player** deals,
-and `:92814`, **pet candy**, which is XP with no damage in it at all. What that
-amounts to in play is **unverified**; the code path is certain, the felt
-difference at the table is not. Whether the mod should cover those routes is an
-open roadmap question, not a defect to be quietly patched in.
+and `:92814`, **pet candy**, which is XP with no damage in it at all.
+
+Measured in play on 2026-09-02, game version `1.2.1.5-8be0`: with
+`xpMultiplier` at 50 and a fresh pet, a throwaway probe logged every buffer
+element this prefix touched. It accounted for eleven grants totalling 3500 XP
+while the pet's actual total came to **3550** — the missing 50 never reached the
+prefix, and had they, the same multiplier would have made them 2500. The session
+mixed player damage with pet candy, so those 50 cannot be attributed to one of
+the two callers; that they arrive unscaled is what the measurement settles.
+
+Whether the mod should cover those routes is an open roadmap question, not a
+defect to be quietly patched in.
 
 ## Why no server-side patch
 
