@@ -67,8 +67,12 @@ Measured in play on 2026-09-02, game version `1.2.1.5-8be0`: with
 element this prefix touched. It accounted for eleven grants totalling 3500 XP
 while the pet's actual total came to **3550** — the missing 50 never reached the
 prefix, and had they, the same multiplier would have made them 2500. The session
-mixed player damage with pet candy, so those 50 cannot be attributed to one of
-the two callers; that they arrive unscaled is what the measurement settles.
+mixed player damage with pet candy, and the amount decides between them: ordinary
+`PetCandyEntity` is authored at `xp: 50`, while the player-damage caller would
+have needed a hit of 1000-1019 after reduction to reach 50 through
+`clamp(dmg / 20, 1, 250)` — against eleven pet grants averaging about six raw XP
+that session. Candy is what the numbers support; that the 50 arrive unscaled is
+what the measurement itself settles.
 
 Covering those routes is a roadmap point, not a defect to be quietly patched in:
 `docs/roadmap.md` carries it, with the two callers, why patching

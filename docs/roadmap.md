@@ -28,7 +28,8 @@ deals, using the same `GetExperienceFromDamage` formula the pet's own hits use.
 `:92814` grants it for **pet candy** — `xpIncrease = petCandyGivesMuchXp ?
 100000 : componentData.xp` — which is XP with no damage anywhere in it. The
 100000 hangs on a global `SharedStatic<bool>` debug switch, not on a candy
-variety, so ordinary candy grants the database value.
+variety, so ordinary candy grants the database value — `50` for
+`PetCandyEntity`, `500` and `5000` for the rare and epic tiers.
 
 **Settled: patching `IncreasePetXp` directly is not the way in.** Its callers
 run in Burst — the player path through `PlayerAttackAspect`, the other through
