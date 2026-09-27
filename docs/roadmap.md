@@ -7,13 +7,16 @@ version X" — a version collects whatever happened to be finished by then.
 Each entry records what is already settled and what still has to be decided, so
 picking one up does not mean re-deriving the groundwork.
 
+Line citations (`Pug.Other:NNNNNN`) refer to the `1.3.0.2-182b` decompile; the
+measurements below are older and name their own build.
+
 ## The second XP route, which the boost does not reach
 
 `xpMultiplier` scales pet XP that arrives through `AddPetExperienceBuffer`. Some
 of it does not arrive that way, and that share is currently unscaled.
 
 **Settled: the route exists, and it is measured rather than inferred.**
-`PlayerController.IncreasePetXp` (`Pug.Other:302241`) raises the pet's
+`PlayerController.IncreasePetXp` (`Pug.Other:312079`) raises the pet's
 `objectData.amount` by writing an `InventoryChangeBuffer` entry through
 `Create.AddAmount`, never touching `AddPetExperienceBuffer` or
 `PetHandlerSystem` — so `PetXpBoostPatch` cannot see it. On 2026-09-02, game
@@ -23,18 +26,18 @@ accounted for 3500 XP across eleven grants while the pet's actual total came to
 would have made them 2500.
 
 **Settled: two callers feed it, and they are different in kind.**
-`AttemptToDealDamageToEnemy` (`:303958`) grants XP for damage the *player*
+`AttemptToDealDamageToEnemy` (`:313855`) grants XP for damage the *player*
 deals, using the same `GetExperienceFromDamage` formula the pet's own hits use.
-`:92814` grants it for **pet candy** — `xpIncrease = petCandyGivesMuchXp ?
+`:94242` grants it for **pet candy** — `xpIncrease = petCandyGivesMuchXp ?
 100000 : componentData.xp` — which is XP with no damage anywhere in it. The
 100000 hangs on a global `SharedStatic<bool>` debug switch, not on a candy
 variety, so ordinary candy grants the database value — `50` for
 `PetCandyEntity`, `500` and `5000` for the rare and epic tiers.
 
 **Settled: patching `IncreasePetXp` directly is not the way in.** Its callers
-run in Burst — the player path through `PlayerAttackAspect`, the other through
-an `AttackSystem.Helper` that sits as a field in job structs (`:23157`,
-`:24697`) — so an IL patch on it is not reliably reached. It also takes three
+run in Burst — the player path through `PlayerAttackAspect`, the candy path in
+`EatableSlotConsumeResultEvaluationSystem.EvaluateConsumeResultJob` (`:94024`)
+— so an IL patch on it is not reliably reached. It also takes three
 `in` parameters, and a failed bind throws out of the loader's `PatchAll`, which
 abandons the patch classes it had not reached yet: a mis-specified attempt here
 would take `PetXpBoostPatch` and the talent-formula patches down with it.
@@ -44,7 +47,7 @@ would take `PetXpBoostPatch` and the talent-formula patches down with it.
 existing prefix can inflate every element it finds. `InventoryChangeBuffer`
 carries every inventory amount change in the game —
 `Create.AddAmount(Entity inventory, int index, ObjectID objectID, int amount)`
-(`:407763`) is the same call an ordinary stack change goes through. Scaling
+(`:425645`) is the same call an ordinary stack change goes through. Scaling
 indiscriminately there would multiply unrelated inventory operations.
 
 **To decide.** Whether both callers should be scaled at all: a multiplier on

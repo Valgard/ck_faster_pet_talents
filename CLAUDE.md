@@ -18,6 +18,17 @@ unchanged.
 
 ## Patch targets
 
+Line citations (`Pug.Other:NNNNNN`) here and in `docs/roadmap.md` refer to the
+`1.3.0.2-182b` decompile. Every patch target below is unchanged from `1.2.1.5`
+— a decompile comparison, not a re-measurement: `PetExtensions` is identical,
+and `PetHandlerSystem`'s 1.3 changes (mount riding, a spawn/despawn effect) do
+not touch `UpdatePetToInventoryJob`, which applies the XP.
+
+One 1.3 change reaches the mod's premise without touching a target: **hits on a
+training dummy no longer give a pet any XP**, on either route
+(`ObjectType.TrainingDummy` checks at `:12600` and `:313852`). A dummy is
+therefore no way to see the multiplier work.
+
 **Talent budget (`PetTalentPointFormulaPatch.cs`)** — both prefixes target plain
 managed static methods in the **global namespace** (no `using` for game types
 needed); no `BurstDisabler` for these:
@@ -32,7 +43,7 @@ needed); no `BurstDisabler` for these:
 `PetHandlerSystem.OnUpdate`. When the **pet** lands a hit,
 `PetExtensions.GetExperienceFromDamage(dmg) = clamp(dmg/20, 1, 250)` produces an
 `AddPetExperienceBuffer` element (`AttackSystem.CheckForHit`,
-`Pug.Other:12591`), consumed by `PetHandlerSystem` (`pet.objectData.amount +=
+`Pug.Other:12602`), consumed by `PetHandlerSystem` (`pet.objectData.amount +=
 amount`, guarded `!IsAtMaxLevel`). The prefix multiplies each buffered `amount`
 by `ModConfig.xpMultiplier` *before* the original applies it (no-op at the
 level-10 cap); it scales the buffered XP, not the combat damage. This is the one
@@ -55,12 +66,12 @@ early. Full mechanism in the parent `../CLAUDE.md`.
 **Correction (2026-09-02): that buffer is not the only route to a pet's XP, and
 this file claimed it was.** "Pets earn XP only from dealt damage" stood here and
 in the patch's own doc comment; it is wrong on both halves.
-`PlayerController.IncreasePetXp` (`Pug.Other:302241`) raises the same
+`PlayerController.IncreasePetXp` (`Pug.Other:312079`) raises the same
 `objectData.amount` by writing an `InventoryChangeBuffer` entry directly
 (`Create.AddAmount`), never touching `AddPetExperienceBuffer` or
 `PetHandlerSystem` — so the prefix does not see it. Two callers:
-`AttemptToDealDamageToEnemy` (`:303958`), XP for damage the **player** deals,
-and `:92814`, **pet candy**, which is XP with no damage in it at all.
+`AttemptToDealDamageToEnemy` (`:313855`), XP for damage the **player** deals,
+and `:94242`, **pet candy**, which is XP with no damage in it at all.
 
 Measured in play on 2026-09-02, game version `1.2.1.5-8be0`: with
 `xpMultiplier` at 50 and a fresh pet, a throwaway probe logged every buffer
