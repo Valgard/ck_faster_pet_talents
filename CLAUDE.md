@@ -51,17 +51,23 @@ patch that needs `BurstDisabler`: `FasterPetTalentsMod.Init()` calls
 `BurstDisabler.DisableBurstForSystem<PetHandlerSystem>()` so the prefix can
 bind.
 
-That call alone is **not enough on a dedicated server**, which is why `Init()`
-follows it with a manual `BurstDisabler.AddWorld` pass over `World.All`.
-Registering the system only arms the bypass for worlds `AddWorld` has already
-seen, and its sole caller `ECSManager.StartEcs` snapshots what is registered at
-that moment — a dedicated server runs `IMod.Init()` *after* `StartEcs`. Without
-the pass `OnUpdate` stays on the Burst path and the prefix never fires; since
-`PetHandlerSystem` is `WorldSystemFilterFlags.ServerSimulation`-only, that left
-the XP boost completely dead there, with no client-side copy to fall back on.
-The pass is a no-op in the client ordering (the registry is a set), and
-`EarlyInit()` is not an alternative — `TypeManager` is not initialised that
-early. Full mechanism in the parent `../CLAUDE.md`.
+Through 1.2 that call alone was **not enough on a dedicated server**, which is
+why `Init()` follows it with a manual `BurstDisabler.AddWorld` pass over
+`World.All`. Registering the system only arms the bypass for worlds `AddWorld`
+has already seen, and its sole caller `ECSManager.StartEcs` snapshots what is
+registered at that moment — a 1.2 dedicated server ran `IMod.Init()` *after*
+`StartEcs`. Without the pass `OnUpdate` stayed on the Burst path and the prefix
+never fired; since `PetHandlerSystem` is
+`WorldSystemFilterFlags.ServerSimulation`-only, that left the XP boost
+completely dead there, with no client-side copy to fall back on. A freshly
+started 1.3.0.5 dedicated server runs `Init()` before that snapshot (its
+`StartEcs` calls the loader's `Update` itself), but the pass stays: the SDK
+promises no ordering, and the mod is still tagged for 1.2. It is harmless in the
+other orderings — not because the registry is a set, but because `AddWorld` only
+arms a world that actually contains the system, and on 1.3 the `StartEcs`
+callback resets and re-arms its own worlds anyway. `EarlyInit()` is not an
+alternative — `TypeManager` is not initialised that early. Full mechanism in the
+parent `../CLAUDE.md` and `../docs/ck/harmony-and-ecs.md`.
 
 **Correction (2026-09-02): that buffer is not the only route to a pet's XP, and
 this file claimed it was.** "Pets earn XP only from dealt damage" stood here and

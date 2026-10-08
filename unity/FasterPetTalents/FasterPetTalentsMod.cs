@@ -25,12 +25,15 @@ namespace FasterPetTalents
             // Registering the system is only half of it: the Burst bypass is
             // armed per world by BurstDisabler.AddWorld, whose sole caller is
             // ECSManager.StartEcs, and which snapshots whatever is registered by
-            // then. A dedicated server runs IMod.Init() *after* StartEcs, so
-            // without this pass OnUpdate keeps going through the Burst path and
-            // the prefix is never reached. PetHandlerSystem is
-            // ServerSimulation-only, so on a dedicated server that left the XP
-            // boost completely dead — there is not even a client-side copy of
-            // the system. A no-op on the client; the registry is a set.
+            // then. Through 1.2 a dedicated server ran IMod.Init() *after*
+            // StartEcs, so without this pass OnUpdate kept going through the
+            // Burst path and the prefix was never reached. PetHandlerSystem is
+            // ServerSimulation-only, so on a 1.2 dedicated server that left the
+            // XP boost completely dead — there is not even a client-side copy of
+            // the system. A fresh 1.3.0.5 server runs Init() before that
+            // snapshot, but the SDK promises no ordering, so the pass stays.
+            // Harmless elsewhere: AddWorld only arms worlds that contain the
+            // system, and on 1.3 StartEcs resets and re-arms its worlds anyway.
             foreach (var world in World.All)
                 BurstDisabler.AddWorld(world);
 
