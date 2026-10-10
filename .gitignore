@@ -47,3 +47,7 @@ docs/sprite-candidates/
 unity/FasterPetTalents/Localization/Generated/
 unity/FasterPetTalents/Localization/Generated.meta
 .worktrees/
+
+# Superpowers process artifacts: plans, scratch and the subagent workspace
+docs/superpowers/
+/.superpowers/
