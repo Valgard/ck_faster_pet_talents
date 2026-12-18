@@ -40,7 +40,9 @@ needed); no `BurstDisabler` for these:
   the one-line `GetTotalTalentPoints` into this combiner.
 
 **XP boost (`PetXpBoostPatch.cs`)** — `Prefix` on the Burst-compiled
-`PetHandlerSystem.OnUpdate`. When the **pet** lands a hit,
+`PetHandlerSystem.OnUpdate`. For a hit that `AttackSystem` processes — the
+pet's own, or one from an attack a player owns, which is credited to that
+player's active pet —
 `PetExtensions.GetExperienceFromDamage(dmg) = clamp(dmg/20, 1, 250)` produces an
 `AddPetExperienceBuffer` element (`AttackSystem.CheckForHit`,
 `Pug.Other:12602`), consumed by `PetHandlerSystem` (`pet.objectData.amount +=
@@ -76,8 +78,10 @@ in the patch's own doc comment; it is wrong on both halves.
 `objectData.amount` by writing an `InventoryChangeBuffer` entry directly
 (`Create.AddAmount`), never touching `AddPetExperienceBuffer` or
 `PetHandlerSystem` — so the prefix does not see it. Two callers:
-`AttemptToDealDamageToEnemy` (`:313855`), XP for damage the **player** deals,
-and `:94242`, **pet candy**, which is XP with no damage in it at all.
+`AttemptToDealDamageToEnemy` (`:313855`), XP for damage the **player** deals
+through its own attack (`PlayerAttackAspect`) — a player-owned hit that
+`AttackSystem` processes takes the buffer above instead, and is scaled — and
+`:94242`, **pet candy**, which is XP with no damage in it at all.
 
 Measured in play on 2026-09-02, game version `1.2.1.5-8be0`: with
 `xpMultiplier` at 50 and a fresh pet, a throwaway probe logged every buffer

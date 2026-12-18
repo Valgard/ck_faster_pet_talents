@@ -8,13 +8,15 @@ namespace FasterPetTalents
     /// <summary>
     /// Patch C. Multiplies pet XP gain by ModConfig.xpMultiplier.
     ///
-    /// When the pet lands the hit, PetExtensions.GetExperienceFromDamage
-    /// produces an AddPetExperienceBuffer element, consumed by the Burst system
-    /// PetHandlerSystem (`pet.objectData.amount += element.amount`) behind a
-    /// `!IsAtMaxLevel` guard. That is not the only route: PlayerController
-    /// .IncreasePetXp raises the same amount through an InventoryChangeBuffer
-    /// entry instead, for damage the PLAYER deals and for pet candy — this
-    /// prefix does not see either. See CLAUDE.md.
+    /// For a hit AttackSystem processes — the pet's own, or one from an attack
+    /// a player owns, credited to that player's active pet —
+    /// PetExtensions.GetExperienceFromDamage produces an AddPetExperienceBuffer
+    /// element, consumed by the Burst system PetHandlerSystem
+    /// (`pet.objectData.amount += element.amount`) behind a `!IsAtMaxLevel`
+    /// guard. That is not the only route: PlayerController.IncreasePetXp raises
+    /// the same amount through an InventoryChangeBuffer entry instead, for damage
+    /// the PLAYER deals through its own attack (PlayerAttackAspect) and for pet
+    /// candy — this prefix does not see either. See CLAUDE.md.
     /// The producer runs in Burst combat code, so the
     /// robust interception point is the consumer system. FasterPetTalentsMod.Init
     /// disables Burst for it so this managed Prefix can run; the Prefix inflates

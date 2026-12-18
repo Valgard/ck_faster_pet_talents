@@ -27,7 +27,10 @@ would have made them 2500.
 
 **Settled: two callers feed it, and they are different in kind.**
 `AttemptToDealDamageToEnemy` (`:313855`) grants XP for damage the *player*
-deals, using the same `GetExperienceFromDamage` formula the pet's own hits use.
+deals through its own attack, `PlayerAttackAspect`, using the same
+`GetExperienceFromDamage` formula the pet's own hits use. A hit from an attack
+the player owns that `AttackSystem` processes does not come this way: it reaches
+the player's active pet through the buffer, and the boost scales it.
 `:94242` grants it for **pet candy** — `xpIncrease = petCandyGivesMuchXp ?
 100000 : componentData.xp` — which is XP with no damage anywhere in it. The
 100000 hangs on a global `SharedStatic<bool>` debug switch, not on a candy
